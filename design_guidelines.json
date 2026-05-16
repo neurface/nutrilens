@@ -1,0 +1,79 @@
+{
+  "theme_and_archetype": {
+    "domain": "Health/Nutrition/AI",
+    "theme": "dark",
+    "archetype": "5 (Jewel & Luxury) with a Dashboard 'Control Room' influence",
+    "vibe": "Cinematic, moody, expensive, data-driven, cinematic food photography."
+  },
+  "colors": {
+    "background": "#050505",
+    "surface_1": "rgba(255, 255, 255, 0.03)",
+    "surface_2": "rgba(255, 255, 255, 0.06)",
+    "border": "rgba(255, 255, 255, 0.08)",
+    "primary": "#D4AF37",
+    "primary_hover": "#F3D87E",
+    "text_main": "#F8FAFC",
+    "text_muted": "#94A3B8",
+    "macros": {
+      "calories": "#FFFFFF",
+      "protein": "#34D399",
+      "carbs": "#FBBF24",
+      "fat": "#FB7185",
+      "fiber": "#A78BFA"
+    }
+  },
+  "typography": {
+    "families": {
+      "heading": "'Playfair Display', serif",
+      "body": "'Outfit', sans-serif",
+      "mono": "'JetBrains Mono', monospace"
+    },
+    "rules": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-serif tracking-tight text-white",
+      "h2": "text-2xl sm:text-3xl font-serif text-white",
+      "h3": "text-xl font-sans tracking-tight text-white",
+      "body": "text-base font-sans leading-relaxed text-slate-300",
+      "data": "text-2xl sm:text-4xl font-mono tracking-tighter text-white",
+      "label": "text-xs font-mono uppercase tracking-[0.2em] text-slate-400"
+    }
+  },
+  "layout_and_spacing": {
+    "grid": "Bento Grid 'Control Room': grid-cols-1 md:grid-cols-12 gap-6",
+    "containers": "p-6 or p-8 inside cards, rounded-2xl or rounded-3xl",
+    "alignment": "Left-aligned for data, center-aligned for the hero/upload area"
+  },
+  "surface_strategies": {
+    "cards": "Glassmorphism: bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl. Inner 1px subtle stroke. DO NOT use generic gray solid colors.",
+    "buttons": "Solid primary or glass with high contrast hover. Hover states must explicitly set text color.",
+    "app_background": "Use the provided premium_dark_bg as a fixed, cover background with a bg-black/60 overlay to ensure text readability."
+  },
+  "motion_and_interactions": {
+    "hover": "Cards: -translate-y-1, shadow-lg, border-white/20 transition-all duration-300",
+    "loading": "Animated scanning line (framer-motion) sweeping vertically over the uploaded image area with a pulsing glow, simulating AI vision analysis.",
+    "list_entry": "Staggered fade-up for history items using framer-motion.",
+    "toast": "Use sonner for minimalist dark mode toast notifications."
+  },
+  "components": {
+    "upload_zone": "Large interactive dashed or glow-bordered area. Use react-dropzone. Glass background. When an image is present, display it fully covering the zone with an option to remove/re-analyze.",
+    "macro_visualizer": "Use Recharts (RadialBarChart or Donut) with neon/vibrant accents on dark background for Daily Totals. Remove all grid lines.",
+    "history_list": "A horizontal scrolling bento section or vertical compact list with small image thumbnails, food name, and calorie count.",
+    "daily_totals": "Top row bento cards summarizing total intake (Calories, Protein, Carbs, Fat) with tiny progress bars.",
+    "ai_result_card": "Detailed bento block showing: Food Name, Plate Type, Fullness Percentage, Portion Count, and Macros."
+  },
+  "media": {
+    "background_image": "https://static.prod-images.emergentagent.com/jobs/0f086db1-a531-4929-b57b-5c9f255bc88d/images/0fa7ae37c924d934a96330943fc18f8975958bd517766a98175a25c8fc128292.png",
+    "gourmet_placeholder": "https://static.prod-images.emergentagent.com/jobs/0f086db1-a531-4929-b57b-5c9f255bc88d/images/cd88b2909a7773778127244ce850275e8816002cdf3753d9a97a2e86c45b94e7.png",
+    "unsplash_placeholder_1": "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwxfHxnb3VybWV0JTIwaGVhbHRoeSUyMGZvb2QlMjBkYXJrJTIwbW9vZHxlbnwwfHx8fDE3Nzg5NTc1MDF8MA&ixlib=rb-4.1.0&q=85",
+    "unsplash_placeholder_2": "https://images.unsplash.com/photo-1535229398509-70179087ac75?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwyfHxnb3VybWV0JTIwaGVhbHRoeSUyMGZvb2QlMjBkYXJrJTIwbW9vZHxlbnwwfHx8fDE3Nzg5NTc1MDF8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": [
+    "Install dependencies: framer-motion, recharts, sonner, react-dropzone, lucide-react.",
+    "Implement the UI entirely in Turkish: 'Yemeği Analiz Et', 'Günlük Özet', 'Geçmiş', 'Kalori', 'Protein', 'Karbonhidrat', 'Yağ'.",
+    "Use Gemini 3 Pro Vision API for analysis. Extract EXACTLY: Food Name, Plate Type, Fullness %, Portion Count, Calories, Protein, Carbs, Fat, Fiber, Vitamins.",
+    "Do NOT implement user login/auth. Keep usage anonymous. Store history and daily totals in localStorage.",
+    "Add 'data-testid' to all interactive elements (buttons, inputs, cards) for testing.",
+    "Build the dashboard using the Bento grid layout provided in these guidelines.",
+    "Ensure contrast is accessible. Never use pure transparent backgrounds for text-bearing surfaces.",
+    "Use JavaScript (.js or .jsx), do NOT use TypeScript (.tsx)."
+  ]
+}
