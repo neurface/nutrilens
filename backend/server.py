@@ -14,18 +14,27 @@ from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime, timezone
 
-from emergentintegrations.llm.chat import LlmChat, UserMessage, FileContentWithMimeType
-
-
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+db = client[os.environ.get('DB_NAME', 'nutrilens')]
 
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY')
+
+# Provider selection: prefer direct Gemini SDK if GEMINI_API_KEY set,
+# else fall back to Emergent Universal Key.
+USE_DIRECT_GEMINI = bool(GEMINI_API_KEY)
+
+if USE_DIRECT_GEMINI:
+    from google import genai as google_genai
+    from google.genai import types as google_genai_types
+    _gemini_client = google_genai.Client(api_key=GEMINI_API_KEY)
+else:
+    from emergentintegrations.llm.chat import LlmChat, UserMessage, FileContentWithMimeType
 
 app = FastAPI(title="NutriLens AI", description="Yemek fotoğrafından besin analizi")
 api_router = APIRouter(prefix="/api")
@@ -116,7 +125,7 @@ async def root():
 
 @api_router.post("/analyze", response_model=AnalysisResult)
 async def analyze_food(payload: AnalyzeRequest):
-    if not EMERGENT_LLM_KEY:
+    if not (EMERGENT_LLM_KEY or GEMINI_API_KEY):
         raise HTTPException(status_code=500, detail="LLM anahtarı yapılandırılmamış.")
 
     # Strip data URL prefix if present
@@ -140,11 +149,10 @@ async def analyze_food(payload: AnalyzeRequest):
         "image/webp": ".webp",
     }
     if mime not in ext_map:
-        # Fallback to jpeg
         mime = "image/jpeg"
     ext = ext_map[mime]
 
-    # Decode and write to temp file (Gemini path-based)
+    # Decode bytes
     try:
         img_bytes = base64.b64decode(img_b64)
     except Exception:
@@ -152,29 +160,45 @@ async def analyze_food(payload: AnalyzeRequest):
 
     tmp_path = None
     try:
-        with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
-            tmp.write(img_bytes)
-            tmp_path = tmp.name
+        if USE_DIRECT_GEMINI:
+            # Direct Google Gen AI SDK path (used in Render/Netlify deploys)
+            part = google_genai_types.Part.from_bytes(data=img_bytes, mime_type=mime)
+            response = await _gemini_client.aio.models.generate_content(
+                model="gemini-2.5-pro",
+                contents=[
+                    SYSTEM_PROMPT,
+                    part,
+                    "Bu yemek fotoğrafını analiz et ve istenen JSON formatında yanıt ver.",
+                ],
+                config=google_genai_types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.4,
+                ),
+            )
+            response_text = response.text or ""
+        else:
+            # Emergent Universal Key path (default on Emergent platform)
+            with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+                tmp.write(img_bytes)
+                tmp_path = tmp.name
 
-        chat = LlmChat(
-            api_key=EMERGENT_LLM_KEY,
-            session_id=f"nutrilens-{uuid.uuid4()}",
-            system_message=SYSTEM_PROMPT,
-        ).with_model("gemini", "gemini-3.1-pro-preview")
+            chat = LlmChat(
+                api_key=EMERGENT_LLM_KEY,
+                session_id=f"nutrilens-{uuid.uuid4()}",
+                system_message=SYSTEM_PROMPT,
+            ).with_model("gemini", "gemini-3.1-pro-preview")
 
-        file_content = FileContentWithMimeType(
-            file_path=tmp_path,
-            mime_type=mime,
-        )
+            file_content = FileContentWithMimeType(
+                file_path=tmp_path,
+                mime_type=mime,
+            )
+            user_msg = UserMessage(
+                text="Bu yemek fotoğrafını analiz et ve istenen JSON formatında yanıt ver.",
+                file_contents=[file_content],
+            )
+            response_text = await chat.send_message(user_msg)
 
-        user_msg = UserMessage(
-            text="Bu yemek fotoğrafını analiz et ve istenen JSON formatında yanıt ver.",
-            file_contents=[file_content],
-        )
-
-        response_text = await chat.send_message(user_msg)
-        logger.info(f"Gemini response: {response_text[:500]}")
-
+        logger.info(f"LLM response: {response_text[:500]}")
         data = extract_json(response_text)
 
         # Normalize and coerce types safely

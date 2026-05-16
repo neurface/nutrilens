@@ -1,0 +1,23 @@
+[build]
+  base = "frontend"
+  command = "yarn install --frozen-lockfile && yarn build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--prefix=/dev/null"   # ensure yarn is used
+  CI = "false"                       # treat CRA warnings as warnings, not errors
+
+# Single-page-app routing fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Optional: proxy /api/* to Render backend so the frontend can call relative URLs
+# Replace YOUR-RENDER-URL with your Render service URL after deploy.
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://YOUR-RENDER-URL.onrender.com/api/:splat"
+#   status = 200
+#   force = true
